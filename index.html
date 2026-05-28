@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- DEBUG: Display JS errors on screen -->
+  <script>
+    window.addEventListener('error', function(e) {
+      alert("Error JS: " + e.message + " en " + e.filename + ":" + e.lineno);
+    });
+  </script>
+
+  <!-- SEO y Metadatos -->
+  <title>Pruebas Nacionales RD - Simulador Interactivo Premium</title>
+  <meta name="description" content="Practica para las Pruebas Nacionales de la República Dominicana con nuestra app interactiva. Incluye simulacros de Matemáticas, Lengua Española, Sociales y Naturaleza, estadísticas de rendimiento e importador inteligente de cuadernillos.">
+  <meta name="keywords" content="pruebas nacionales, republica dominicana, simulador de examenes, cuadernillos pruebas nacionales, educacion dominicana, examen bachillerato, minerd">
+  <meta name="author" content="Antigravity Coding Assistant">
+  
+  <!-- Favicon de la República Dominicana -->
+  <link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/9/9f/Flag_of_the_Dominican_Republic.svg">
+  
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Manifest Web App para PWA e Instalación -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pruebas RD">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png">
+
+  <!-- Estilos Personalizados -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Librería de Confeti (Cargada local/asíncronamente mediante CDN confiable) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <!-- MathJax para fórmulas matemáticas y ecuaciones químicas avanzadas -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-theme="light">
+
+  <div class="app-container">
+    <!-- Encabezado / Navbar -->
+    <header>
+      <nav class="navbar" role="navigation" aria-label="Navegación principal">
+        <div class="logo" id="app-logo">
+          <div class="logo-escudo" aria-hidden="true">RD</div>
+          <div>
+            <h1>Pruebas Nacionales</h1>
+            <span>República Dominicana</span>
+          </div>
+        </div>
+        
+        <div class="nav-controls">
+          <button id="btn-theme-toggle" class="btn-control" aria-label="Cambiar tema de color" title="Alternar Modo Oscuro/Claro">
+            <i class="fa-solid fa-moon" id="theme-icon"></i>
+            <span id="theme-text">Modo Oscuro</span>
+          </button>
+          <button id="btn-sound-toggle" class="btn-control" aria-label="Activar o desactivar sonido" title="Alternar Sonido">
+            <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+            <span id="sound-text">Sonido</span>
+          </button>
+          <button id="btn-reset-questions" class="btn-control" style="display: none;" aria-label="Restaurar preguntas por defecto" title="Restaurar base de datos">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Restaurar</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ==================== VISTA 1: DASHBOARD PRINCIPAL ==================== -->
+    <main id="view-dashboard" class="view-section active">
+      <section class="hero-section" aria-labelledby="hero-title">
+        <div class="hero-badge-premium">
+          <i class="fa-solid fa-crown"></i> Proyecto Oficial creado por Cristian Miguel Ortiz (6to Equipos Electrónicos)
+        </div>
+        <h2 id="hero-title">Pruebas Nacionales RD por Cristian Miguel Ortiz</h2>
+        <p class="hero-desc">¡Bienvenidos a mi plataforma interactiva! Practica con preguntas reales adaptadas al currículo oficial dominicano y mide tus estadísticas de avance en cada una de las materias.</p>
+        
+        <div class="hero-actions">
+          <button id="btn-open-library" class="btn-primary btn-hero">
+            <i class="fa-solid fa-book-open"></i> Centro de Estudio (Teoría Completa)
+          </button>
+          <button id="btn-install-app" class="btn-primary btn-hero btn-hero-install">
+            <i class="fa-solid fa-download"></i> Descargar Aplicación
+          </button>
+        </div>
+      </section>
+
+      <div class="dashboard-view">
+        <!-- Tarjetas de Materias -->
+        <section aria-labelledby="subjects-title">
+          <h3 id="subjects-title" style="font-family: var(--font-title); font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem;">
+            <i class="fa-solid fa-book-bookmark" style="color: var(--accent-blue);"></i> Elige una Materia para Comenzar
+          </h3>
+          
+          <div class="subjects-grid">
+            <!-- Lengua Española -->
+            <article class="subject-card" style="--subject-color: var(--materia-espanol); --subject-bg: var(--materia-espanol-bg);" onclick="startQuiz('espanol')" id="card-espanol" tabindex="0">
+              <div class="subject-banner-img">
+                <img src="assets/images/materia_espanol.png" alt="Lengua Española">
+              </div>
+              <div class="subject-header">
+                <div class="subject-icon" aria-hidden="true">
+                  <i class="fa-solid fa-feather-pointed"></i>
+                </div>
+                <span class="subject-q-count" id="count-espanol">5 Preguntas</span>
+              </div>
+              <div>
+                <h4 class="subject-title">Lengua Española</h4>
+                <p class="subject-desc">Figuras literarias, funciones lingüísticas, análisis sintáctico, tipos de texto y comprensión lectora dominicana.</p>
+              </div>
+              <div class="subject-btn">
+                Comenzar Práctica <i class="fa-solid fa-circle-arrow-right"></i>
+              </div>
+            </article>
+
+            <!-- Matemáticas -->
+            <article class="subject-card" style="--subject-color: var(--materia-matematicas); --subject-bg: var(--materia-matematicas-bg);" onclick="startQuiz('matematicas')" id="card-matematicas" tabindex="0">
+              <div class="subject-banner-img">
+                <img src="assets/images/materia_matematicas.png" alt="Matemáticas">
+              </div>
+              <div class="subject-header">
+                <div class="subject-icon" aria-hidden="true">
+                  <i class="fa-solid fa-calculator"></i>
+                </div>
+                <span class="subject-q-count" id="count-matematicas">5 Preguntas</span>
+              </div>
+              <div>
+                <h4 class="subject-title">Matemáticas</h4>
+                <p class="subject-desc">Ecuaciones cuadráticas, teorema de Pitágoras, funciones trigonométricas, cálculo de pendientes y probabilidades.</p>
+              </div>
+              <div class="subject-btn">
+                Comenzar Práctica <i class="fa-solid fa-circle-arrow-right"></i>
+              </div>
+            </article>
+
+            <!-- Ciencias Sociales -->
+            <article class="subject-card" style="--subject-color: var(--materia-sociales); --subject-bg: var(--materia-sociales-bg);" onclick="startQuiz('sociales')" id="card-sociales" tabindex="0">
+              <div class="subject-banner-img">
+                <img src="assets/images/materia_sociales.png" alt="Ciencias Sociales">
+              </div>
+              <div class="subject-header">
+                <div class="subject-icon" aria-hidden="true">
+                  <i class="fa-solid fa-earth-americas"></i>
+                </div>
+                <span class="subject-q-count" id="count-sociales">5 Preguntas</span>
+              </div>
+              <div>
+                <h4 class="subject-title">Ciencias Sociales</h4>
+                <p class="subject-desc">Historia patriótica, Restauración, la Era de Trujillo, Constitución dominicana, geografía y los poderes del Estado.</p>
+              </div>
+              <div class="subject-btn">
+                Comenzar Práctica <i class="fa-solid fa-circle-arrow-right"></i>
+              </div>
+            </article>
+
+            <!-- Ciencias de la Naturaleza -->
+            <article class="subject-card" style="--subject-color: var(--materia-naturaleza); --subject-bg: var(--materia-naturaleza-bg);" onclick="startQuiz('naturaleza')" id="card-naturaleza" tabindex="0">
+              <div class="subject-banner-img">
+                <img src="assets/images/materia_naturaleza.png" alt="Ciencias de la Naturaleza">
+              </div>
+              <div class="subject-header">
+                <div class="subject-icon" aria-hidden="true">
+                  <i class="fa-solid fa-flask"></i>
+                </div>
+                <span class="subject-q-count" id="count-naturaleza">5 Preguntas</span>
+              </div>
+              <div>
+                <h4 class="subject-title">Ciencias de la Naturaleza</h4>
+                <p class="subject-desc">Leyes de Newton, genética mendeliana, enlaces químicos, anatomía y conservación de la biodiversidad de nuestra isla.</p>
+              </div>
+              <div class="subject-btn">
+                Comenzar Práctica <i class="fa-solid fa-circle-arrow-right"></i>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Estadísticas de Rendimiento -->
+        <aside class="sidebar-stats" aria-labelledby="stats-title">
+          <div class="glass-card" style="padding: 1.5rem;">
+            <h3 id="stats-title" style="font-family: var(--font-title); font-size: 1.25rem; font-weight: 800; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+              <i class="fa-solid fa-chart-line" style="color: var(--accent-blue);"></i> Mi Rendimiento
+            </h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <div class="stat-box">
+                <div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-info">
+                  <h4>Aciertos promedio</h4>
+                  <p id="stat-accuracy">0%</p>
+                </div>
+              </div>
+
+              <div class="stat-box">
+                <div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-question"></i></div>
+                <div class="stat-info">
+                  <h4>Respondidas</h4>
+                  <p id="stat-answered">0</p>
+                </div>
+              </div>
+
+              <div class="stat-box">
+                <div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></div>
+                <div class="stat-info">
+                  <h4>Puntos Obtenidos</h4>
+                  <p id="stat-score">0 pts</p>
+                </div>
+              </div>
+            </div>
+            
+            <button id="btn-reset-stats" class="btn-secondary" style="width: 100%; margin-top: 1.25rem; border-radius: 8px; padding: 0.6rem;" aria-label="Reiniciar estadísticas">
+              <i class="fa-solid fa-trash-can"></i> Reiniciar Estadísticas
+            </button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ==================== VISTA ESTUDIO: BIBLIOTECA ÉLITE ==================== -->
+    <main id="view-library" class="view-section">
+      <div class="library-container glass-card" style="max-width: 900px; margin: 0 auto;">
+        <div class="library-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+          <h2 style="font-family: var(--font-title); font-size: 2rem; font-weight: 800; color: var(--text-primary);"><i class="fa-solid fa-book-open-reader" style="color: var(--accent-gold);"></i> Centro de Estudio Teórico</h2>
+          <button id="btn-library-exit" class="btn-secondary" style="border-radius: 30px;">
+            <i class="fa-solid fa-house"></i> <span>Volver al Inicio</span>
+          </button>
+        </div>
+        
+        <div class="library-tabs" style="display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap;">
+          <button class="lib-tab active" data-subject="espanol" style="background-color: var(--materia-espanol-bg); color: var(--materia-espanol); border: 1px solid var(--materia-espanol); padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; cursor: pointer;">Lengua Española</button>
+          <button class="lib-tab" data-subject="matematicas" style="background-color: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; cursor: pointer;">Matemáticas</button>
+          <button class="lib-tab" data-subject="sociales" style="background-color: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; cursor: pointer;">Ciencias Sociales</button>
+          <button class="lib-tab" data-subject="naturaleza" style="background-color: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; cursor: pointer;">Naturaleza</button>
+        </div>
+
+        <div id="library-content-area" class="library-content" style="font-size: 1.1rem; line-height: 1.8; color: var(--text-primary); background: var(--bg-secondary); padding: 2rem; border-radius: 12px; height: 500px; overflow-y: auto;">
+          <!-- Contenido dinámico -->
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== VISTA 2: PANTALLA DE SIMULACRO/EXAMEN ==================== -->
+    <main id="view-quiz" class="view-section">
+      <div class="quiz-container glass-card" id="quiz-panel">
+        
+        <div class="quiz-header">
+          <div id="quiz-subject-badge" class="subject-badge" style="background-color: var(--accent-blue);">Matemáticas</div>
+          <div class="timer-box" id="quiz-timer" aria-live="polite">
+            <i class="fa-regular fa-clock"></i> <span id="timer-text">00:00</span>
+          </div>
+        </div>
+
+        <!-- Barra de Progreso Visual -->
+        <div class="progress-bar-container" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progress-bar-container">
+          <div class="progress-bar-fill" id="quiz-progress-fill"></div>
+        </div>
+
+        <!-- Pregunta e Opciones -->
+        <div class="quiz-question-box">
+          <div class="quiz-question-num" id="quiz-question-number">Pregunta 1 de 5</div>
+          <h2 class="quiz-question-text" id="quiz-question-text">¿Cargando pregunta...?</h2>
+        </div>
+
+        <div class="options-list" id="quiz-options-container" role="radiogroup" aria-label="Opciones de respuesta">
+          <!-- Las opciones de respuestas dinámicas serán inyectadas aquí por JS -->
+        </div>
+
+        <!-- Explicación de Respuesta (Oculta por defecto) -->
+        <div class="explanation-card" id="quiz-explanation-box" style="display: none;">
+          <div class="explanation-title" id="quiz-explanation-title">
+            <i class="fa-solid fa-circle-info"></i> Explicación Pedagógica
+          </div>
+          <p class="explanation-text" id="quiz-explanation-text">Explicación detallada de por qué esta es la respuesta correcta.</p>
+        </div>
+
+        <!-- Controles Inferiores -->
+        <div class="quiz-footer">
+          <button id="btn-quiz-exit" class="btn-secondary">
+            <i class="fa-solid fa-right-from-bracket"></i> Salir del Examen
+          </button>
+          <button id="btn-quiz-next" class="btn-primary" disabled>
+            Siguiente <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ==================== VISTA 3: PANTALLA DE RESULTADOS ==================== -->
+    <main id="view-results" class="view-section">
+      <div class="results-card glass-card">
+        <div class="results-icon" id="results-icon">
+          <i class="fa-solid fa-medal"></i>
+        </div>
+        
+        <h2 style="font-family: var(--font-title); font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem;" id="results-title">¡Simulacro Completado!</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;" id="results-message">Excelente esfuerzo. Has terminado el simulacro de la materia.</p>
+
+        <!-- Círculo de Calificación -->
+        <div class="results-score-circle">
+          <h3 id="results-percentage">0%</h3>
+          <span id="results-fraction">0 / 0</span>
+        </div>
+
+        <!-- Estadísticas del Intento -->
+        <div class="results-stats-grid">
+          <div class="results-stat">
+            <p>Preguntas Correctas</p>
+            <h4 id="results-correct-count" style="color: var(--success);">0</h4>
+          </div>
+          <div class="results-stat">
+            <p>Tiempo Transcurrido</p>
+            <h4 id="results-time">00:00</h4>
+          </div>
+        </div>
+
+        <!-- Acciones Finales -->
+        <div style="display: flex; justify-content: center; gap: 1rem;">
+          <button id="btn-results-retry" class="btn-secondary">
+            <i class="fa-solid fa-arrow-rotate-left"></i> Repetir Materia
+          </button>
+          <button id="btn-results-home" class="btn-primary">
+            <i class="fa-solid fa-house"></i> Volver al Inicio
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Vista de importador removida a petición del usuario para usar solo la base de datos precargada -->
+
+    <!-- Pie de Página -->
+    <footer>
+      <p>&copy; 2026 Pruebas Nacionales RD Interactiva - Creado y administrado por <strong>Cristian Miguel Ortiz</strong>.</p>
+      <p>Estudiante de <strong>6to de Equipos Electrónicos</strong>. Desarrollado para la excelencia académica. <a href="#" id="link-credits">Ver Créditos</a></p>
+    </footer>
+  </div>
+
+  <!-- Modal de Instalación Premium -->
+  <div id="install-modal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); backdrop-filter: blur(8px); z-index: 10000; justify-content: center; align-items: center; padding: 1rem; opacity: 0; transition: opacity 0.3s ease;">
+    <div class="glass-card" style="max-width: 500px; width: 100%; border-radius: 20px; text-align: center; border: 1px solid var(--border-color); animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; padding: 2rem;">
+      <div style="font-size: 3.5rem; color: var(--accent-gold); margin-bottom: 1.25rem;">
+        <i class="fa-solid fa-cloud-arrow-down"></i>
+      </div>
+      <h3 style="font-family: var(--font-title); font-size: 1.8rem; font-weight: 800; margin-bottom: 1rem; color: var(--text-primary);" id="install-title">Descargar Aplicación</h3>
+      
+      <!-- Contenido dinámico del modal según el sistema operativo -->
+      <div id="install-instructions" style="text-align: left; font-size: 1rem; line-height: 1.6; color: var(--text-primary); margin-bottom: 1.5rem; background: var(--bg-secondary); padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border-color);">
+        <!-- Se rellenará por JS -->
+      </div>
+      
+      <div style="display: flex; justify-content: center; gap: 1rem;">
+        <button id="btn-install-action" class="btn-primary" style="background: var(--accent-blue); display: none;">
+          <i class="fa-solid fa-circle-check"></i> Instalar Ahora
+        </button>
+        <button id="btn-install-close" class="btn-secondary" style="border-radius: 30px; padding: 0.8rem 1.8rem;">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carga de los Scripts de la Aplicación -->
+  <script src="library.js?v=5"></script>
+  <script src="questions.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
